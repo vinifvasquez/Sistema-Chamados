@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Chamados</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef3f7;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .container {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #0003;
+        }
+
+        label { font-weight: bold; }
+
+        select, input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        button {
+            background: #1e3a8a;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover { background: #0f1f4b; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .delete-btn {
+            background: red;
+            padding: 6px 10px;
+            border-radius: 5px;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+
+        .menu {
+            margin-top: 20px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Sistema de Chamados</h1>
+</header>
+
+<div class="container">
+    <h2>Abertura de Chamado</h2>
+
+    <label>Nome do Cliente:</label>
+    <input type="text" id="cliente">
+
+    <label>Tipo de Problema:</label>
+    <select id="problema" onchange="calcularRisco()">
+        <option value="">Selecione...</option>
+        <option value="Falha de Login">Falha de Login</option>
+        <option value="Erro no Banco de Dados">Erro no Banco de Dados</option>
+        <option value="Lentidão no Sistema">Lentidão no Sistema</option>
+        <option value="Travamento">Travamento</option>
+        <option value="Falha de Rede">Falha de Rede</option>
+        <option value="Inconsistência de Dados">Inconsistência de Dados</option>
+        <option value="Tela não Carrega">Tela não Carrega</option>
+    </select>
+
+    <label>Nível de Risco (automático):</label>
+    <input id="risco" disabled>
+
+    <label>Prioridade (automática):</label>
+    <input id="prioridade" disabled>
+
+    <button onclick="salvarChamado()">Salvar Chamado</button>
+
+    <h2>Chamados Registrados</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Problema</th>
+                <th>Risco</th>
+                <th>Prioridade</th>
+                <th>Data</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody id="listaChamados"></tbody>
+    </table>
+
+    <div class="menu">
+        <a href="relatorio.html">
+            <button>Ir para Relatório</button>
+        </a>
+    </div>
+</div>
+
+<script>
+    function calcularRisco() {
+        const problema = document.getElementById("problema").value;
+        let risco = "";
+        let prioridade = "";
+
+        switch (problema) {
+            case "Falha de Login":
+                risco = "Médio"; prioridade = "Média"; break;
+            case "Erro no Banco de Dados":
+                risco = "Grave"; prioridade = "Crítica"; break;
+            case "Lentidão no Sistema":
+                risco = "Médio"; prioridade = "Média"; break;
+            case "Travamento":
+                risco = "Alto"; prioridade = "Alta"; break;
+            case "Falha de Rede":
+                risco = "Alto"; prioridade = "Alta"; break;
+            case "Inconsistência de Dados":
+                risco = "Grave"; prioridade = "Crítica"; break;
+            case "Tela não Carrega":
+                risco = "Médio"; prioridade = "Média"; break;
+            default:
+                risco = ""; prioridade = "";
+        }
+
+        document.getElementById("risco").value = risco;
+        document.getElementById("prioridade").value = prioridade;
+    }
+
+    function gerarID() {
+        let ultimoID = localStorage.getItem("ultimoID");
+        if (!ultimoID) ultimoID = 0;
+
+        let novoID = parseInt(ultimoID) + 1;
+        localStorage.setItem("ultimoID", novoID);
+        return novoID;
+    }
+
+    function salvarChamado() {
+        let cliente = document.getElementById("cliente").value;
+        let problema = document.getElementById("problema").value;
+        let risco = document.getElementById("risco").value;
+        let prioridade = document.getElementById("prioridade").value;
+
+        if (cliente === "" || problema === "") {
+            alert("Preencha todos os campos!");
+            return;
+        }
+
+        let chamado = {
+            id: gerarID(),
+            cliente,
+            problema,
+            risco,
+            prioridade,
+            data: new Date().toLocaleString()
+        };
+
+        let chamados = JSON.parse(localStorage.getItem("chamados")) || [];
+        chamados.push(chamado);
+
+        localStorage.setItem("chamados", JSON.stringify(chamados));
+
+        carregarChamados();
+    }
+
+    function excluirChamado(id) {
+        let chamados = JSON.parse(localStorage.getItem("chamados")) || [];
+        chamados = chamados.filter(ch => ch.id !== id);
+        localStorage.setItem("chamados", JSON.stringify(chamados));
+
+        carregarChamados();
+    }
+
+    function carregarChamados() {
+        let chamados = JSON.parse(localStorage.getItem("chamados")) || [];
+        let tabela = document.getElementById("listaChamados");
+        tabela.innerHTML = "";
+
+        chamados.forEach(c => {
+            tabela.innerHTML += `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.cliente}</td>
+                    <td>${c.problema}</td>
+                    <td>${c.risco}</td>
+                    <td>${c.prioridade}</td>
+                    <td>${c.data}</td>
+                    <td><button class="delete-btn" onclick="excluirChamado(${c.id})">Excluir</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    carregarChamados();
+</script>
+
+</body>
+</html>

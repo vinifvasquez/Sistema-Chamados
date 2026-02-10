@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Chamados</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f4f6fa;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      scroll-behavior: smooth;
+    }
+
+    /* ===== SCROLLBAR PERSONALIZADA ===== */
+    ::-webkit-scrollbar {
+      width: 10px;
+      background: #e0e0e0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #007bff, #6610f2);
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #0056b3, #5200cc);
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f4f6fa;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      background: linear-gradient(135deg, #007bff, #6610f2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      z-index: 10;
+    }
+
+    nav .logo {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+
+    nav ul li {
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    nav ul li:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== CARROSSEL ===== */
+    .carousel {
+      position: relative;
+      margin-top: 4.5rem;
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .carousel-slide {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .carousel-item {
+      min-width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .carousel-item:nth-child(1) {
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+    }
+    .carousel-item:nth-child(2) {
+      background: linear-gradient(135deg, #28a745, #5aff15);
+    }
+    .carousel-item:nth-child(3) {
+      background: linear-gradient(135deg, #ffc107, #ff8c00);
+    }
+
+    .carousel-buttons {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 1rem;
+    }
+
+    .carousel-button {
+      background: rgba(0, 0, 0, 0.5);
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      padding: 0.5rem 0.8rem;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .carousel-button:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    /* ===== CONTEÚDO ===== */
+    .container {
+      background-color: #fff;
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: left;
+      width: 450px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      margin: 2rem auto 2rem;
+      transition: all 0.3s;
+    }
+
+    h1 {
+      color: #007bff;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    ul {
+      margin-top: 0.5rem;
+      padding-left: 1.2rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+
+    /* ===== MODAL LOGIN ===== */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .modal-content {
+      background: #fff;
+      color: #333;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 350px;
+      text-align: left;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    .btn {
+      background-color: #007bff;
+      color: #fff;
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn-close {
+      background: #dc3545;
+      margin-top: 1rem;
+      width: 100%;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #111;
+      color: #ccc;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    footer a {
+      color: #00bfff;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== RESPONSIVO ===== */
+    @media (max-width: 600px) {
+      .container {
+        width: 90%;
+      }
+
+      nav ul {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav>
+    <div class="logo">🔧 Sistema de Chamados</div>
+    <ul>
+      <li id="navInicio">Início</li>
+      <li id="navLogin">Login</li>
+      <li id="navCriarConta">Criar Conta</li>
+    </ul>
+  </nav>
+
+  <!-- ===== CARROSSEL ===== -->
+  <div class="carousel">
+    <div class="carousel-slide" id="carouselSlide">
+      <div class="carousel-item">💻 Suporte Técnico</div>
+      <div class="carousel-item">🔐 Problemas com Login</div>
+      <div class="carousel-item">📦 Solicitação de Projeto</div>
+    </div>
+    <div class="carousel-buttons">
+      <button class="carousel-button" id="prevBtn">❮</button>
+      
+      <button class="carousel-button" id="nextBtn">❯</button>
+    </div>
+  </div>
+
+  <!-- ===== CONTEÚDO INÍCIO ===== -->
+  <div class="container" id="inicioContainer">
+    <h1>Como o sistema funciona?</h1>
+    <p>O <strong>Sistema de Chamados</strong> foi desenvolvido para gerenciar e acompanhar solicitações de suporte de forma simples e organizada.</p>
+
+    <p>Com ele, clientes e equipe técnica podem interagir através de chamados, garantindo agilidade e rastreabilidade em cada atendimento.</p>
+
+    <h3>Principais funcionalidades:</h3>
+    <ul>
+      <li>📋 Abertura de chamados com descrição detalhada do problema</li>
+      <li>⚙️ Definição automática de nível de prioridade</li>
+      <li>👨‍💻 Acompanhamento em tempo real do status de cada chamado</li>
+      <li>📊 Relatórios e histórico de atendimentos</li>
+    </ul>
+
+    <p style="margin-top:1rem;">Acesse o menu acima para fazer login ou criar sua conta e começar a usar o sistema.</p>
+  </div>
+
+  <!-- ===== MODAL LOGIN / CRIAR CONTA ===== -->
+  <div class="modal" id="modalLogin">
+    <div class="modal-content">
+      <h2 id="formTitle">Login</h2>
+      <form id="form">
+        <div class="input-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" required placeholder="seuemail@exemplo.com">
+        </div>
+
+        <div class="input-group">
+          <label for="password">Senha</label>
+          <input type="password" id="password" required placeholder="••••••••">
+        </div>
+
+        <div id="extraFields" class="hidden">
+          <div class="input-group">
+            <label for="name">Nome</label>
+            <input type="text" id="name" placeholder="Seu nome completo">
+          </div>
+        </div>
+        <a href="chamado.html">
+       <button type="submit" class="btn full">Confirmar</button>
+    </a>
+       
+      </form>
+      <button id="btnClose" class="btn btn-close">Fechar</button>
+    </div>
+  </div>
+
+  <!-- ===== RODAPÉ ===== -->
+  <footer>
+    <p>© 2025 Sistema de Chamados | Todos os direitos reservados</p>
+    <p>Desenvolvido por <a href="#">Equipe de Suporte TI</a> • Contato: suporte@empresa.com</p>
+  </footer>
+
+  <script>
+    // ===== NAVBAR LOGIN =====
+    const navInicio = document.getElementById('navInicio');
+    const navLogin = document.getElementById('navLogin');
+    const navCriarConta = document.getElementById('navCriarConta');
+    const modal = document.getElementById('modalLogin');
+    const formTitle = document.getElementById('formTitle');
+    const extraFields = document.getElementById('extraFields');
+    const btnClose = document.getElementById('btnClose');
+    const form = document.getElementById('form');
+
+    function showModal(type) {
+      modal.style.display = 'flex';
+      if (type === 'login') {
+        formTitle.textContent = 'Login';
+        extraFields.classList.add('hidden');
+      } else {
+        formTitle.textContent = 'Criar Conta';
+        extraFields.classList.remove('hidden');
+      }
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+      form.reset();
+    }
+
+    navInicio.addEventListener('click', closeModal);
+    navLogin.addEventListener('click', () => showModal('login'));
+    navCriarConta.addEventListener('click', () => showModal('criar'));
+    btnClose.addEventListener('click', closeModal);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const name = document.getElementById('name')?.value;
+
+      if (formTitle.textContent === 'Login') {
+        alert(`✅ Login realizado!\nEmail: ${email}`);
+      } else {
+        alert(`🆕 Conta criada!\nNome: ${name}\nEmail: ${email}`);
+      }
+      closeModal();
+    });
+
+    // ===== CARROSSEL =====
+    const carouselSlide = document.getElementById('carouselSlide');
+    const carouselItems = document.querySelectorAll('.carousel-item');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let counter = 0;
+
+    function updateCarousel() {
+      carouselSlide.style.transform = `translateX(${-counter * 100}%)`;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      counter = (counter + 1) % carouselItems.length;
+      updateCarousel();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      counter = (counter - 1 + carouselItems.length) % carouselItems.length;
+      updateCarousel();
+    });
+
+    // Auto play
+    setInterval(() => {
+      counter = (counter + 1) % carouselItems.length;
+      updateCarousel();
+    }, 4000);
+  </script>
+</body>
+</html>
